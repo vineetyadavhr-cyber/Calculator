@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>CTC Calculator – Wage Code (Landscape, Partitioned)</title>
+<style>
+  :root{
+    --bg:#f4f6fa;
+    --card:#ffffff;
+    --ink:#111827;
+    --muted:#6b7280;
+    --line:#111827;
+    --border:#d1d5db;
+  }
+  body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:var(--bg); color:var(--ink); }
+  .page{ padding:18px; }
+  h1{ margin:0 0 10px; font-size:20px; font-weight:800; }
+  h2{ margin:0 0 10px; font-size:16px; font-weight:800; letter-spacing:.2px; }
+  .hr{ height:2px; background:var(--line); margin:14px 0; }
+
+  /* INPUTS GRID (top) */
+  .inputs{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+  }
+  .inputs-grid{
+    display:grid;
+    grid-template-columns: repeat(4, minmax(220px, 1fr));
+    gap:10px 14px;
+    align-items:end;
+  }
+  @media (max-width:1200px){
+    .inputs-grid{ grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+  }
+  @media (max-width:640px){
+    .inputs-grid{ grid-template-columns: 1fr; }
+  }
+
+  /* Alignment fixes */
+  .field{ display:flex; flex-direction:column; }
+  input, select{ height:40px; }
+  .toggle{ height:40px; padding:0 10px; }
+  .toggle span{ line-height:40px; }
+  .help{ min-height:28px; }
+  #resetBtn{ height:40px; }
+
+  .field label{ display:block; font-size:12px; font-weight:700; margin:0 0 6px; }
+  .help{ display:block; font-size:11px; color:var(--muted); margin-top:6px; line-height:1.25; }
+  input, select{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid #9ca3af;
+    border-radius:10px;
+    background:#fff;
+    font-size:13px;
+    outline:none;
+  }
+  .toggle{
+    display:flex; gap:10px; align-items:center; justify-content:space-between;
+    border:1px solid #9ca3af; border-radius:10px; padding:8px 10px; background:#fff;
+  }
+  .toggle span{ font-size:13px; font-weight:700; }
+  .toggle input{ width:auto; transform:scale(1.1); }
+
+  /* MAIN LANDSCAPE PARTITIONS */
+  .landscape{
+    display:grid;
+    grid-template-columns: 1fr 2px 1fr 2px 1fr;
+    gap:14px;
+    align-items:stretch;
+  }
+  .vline{ width:2px; background:var(--line); border-radius:2px; }
+
+  .box{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    min-height: 360px;
+  }
+
+  .rows{ display:grid; gap:8px; }
+  .row{
+    display:grid;
+    grid-template-columns: 1fr 170px;
+    gap:10px;
+    align-items:center;
+    padding:6px 0;
+    border-bottom:1px dashed #e5e7eb;
+  }
+  .row:last-child{ border-bottom:none; }
+  .row .k{ font-size:13px; font-weight:650; }
+  .row .v{ text-align:right; font-variant-numeric: tabular-nums; font-weight:750; }
+
+  .bigline{
+    margin-top:6px;
+    padding-top:10px;
+    border-top:2px solid #111827;
+  }
+  .bigline .k{ font-size:16px; font-weight:900; }
+  .bigline .v{ font-size:18px; font-weight:900; }
+
+  .pill{
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:12px;
+    font-weight:800;
+    border:1px solid #111827;
+    margin-top:10px;
+  }
+  .ok{ background:#e7f9ee; border-color:#0f5132; color:#0f5132; }
+  .warn{ background:#fff7e6; border-color:#7a4b00; color:#7a4b00; }
+  .bad{ background:#ffe8e8; border-color:#7a0a0a; color:#7a0a0a; }
+
+  /* BOTTOM SUMMARY */
+  .summary{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:14px;
+    align-items:stretch;
+  }
+  @media (max-width:720px){ .summary{ grid-template-columns:1fr; } }
+  .summary-box{
+    background:#0f172a;
+    color:#fff;
+    border-radius:14px;
+    padding:16px;
+    text-align:center;
+  }
+  .summary-box .label{ font-size:13px; opacity:.88; font-weight:700; letter-spacing:.3px; }
+  .summary-box .amount{ margin-top:6px; font-size:28px; font-weight:900; font-variant-numeric: tabular-nums; }
+  .note{ font-size:12px; color:var(--muted); margin-top:10px; line-height:1.35; }
+
+  /* Compact landscape tuning (no scroll) */
+  body{ font-size:13px; }
+  .page{ padding:12px; }
+  h1{ font-size:18px; margin-bottom:6px; }
+  h2{ font-size:14px; margin-bottom:6px; }
+
+  .inputs{ padding:10px; }
+  .inputs-grid{ gap:6px 10px; }
+
+  .field label{ font-size:11.5px; margin-bottom:4px; }
+  .help{ font-size:10.5px; min-height:22px; margin-top:4px; }
+
+  input, select{ height:34px; font-size:12px; padding:6px 8px; }
+  .toggle{ height:34px; padding:0 8px; }
+  .toggle span{ line-height:34px; font-size:12px; }
+
+  .box{ padding:10px; min-height:auto; }
+  .rows{ gap:6px; }
+  .row{ padding:4px 0; }
+  .row .k{ font-size:12px; }
+  .row .v{ font-size:12.5px; }
+
+  .bigline{ margin-top:4px; padding-top:6px; }
+  .bigline .k{ font-size:14px; }
+  .bigline .v{ font-size:15px; }
+
+  .summary{ gap:10px; }
+  .summary-box{ padding:12px; }
+  .summary-box .label{ font-size:11.5px; }
+  .summary-box .amount{ font-size:22px; }
+
+  .hr{ margin:10px 0; }
+
+  /* Width adjustment: inputs at 75% */
+  input, select{ width:75%; }
+  .toggle{ width:75%; }
+  #resetBtn{ width:75%; }
+
+@media print{
+  @page{
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body{
+    background:#fff !important;
+  }
+  .inputs{
+    display:none; /* hide inputs in PDF */
+  }
+  #pdfHeader{ border-bottom:1px solid #111827; padding-bottom:6px; margin-bottom:8px; }
+  .page{
+    padding:0;
+  }
+  .hr{
+    display:none;
+  }
+  button{
+    display:none !important;
+  }
+}
+
+</style>
+</head>
+
+<body>
+<div class="page">
+  <h1>CTC Calculator – New Wage Code (Prepared By: Vineet Kr. Yadav)</h1>
+  <div id="pdfHeader" style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin:6px 0 6px;">
+    <div style="font-size:12px; font-weight:700;">
+      Prepared for Candidate: <span id="hCand" style="font-weight:900;">—</span>
+    </div>
+    <div style="text-align:right; font-size:11px; color:#374151; line-height:1.25;">
+      <div>Date: <span id="hDate">—</span></div>
+      <div>Version: <span id="hVer">—</span></div>
+    </div>
+  </div>
+
+
+  <!-- INPUTS -->
+  <div class="inputs">
+    <h2>INPUTS</h2>
+    <div class="inputs-grid">
+
+      <div class="field">
+        <label>Monthly CTC (₹)</label>
+        <input id="ctc" type="number" min="0" step="1" value="50000">
+        <span class="help">Total employer monthly cost</span>
+      </div>
+
+      
+      <div class="field">
+        <label>Prepared for Candidate</label>
+        <input id="candName" type="text" placeholder="Candidate Name" value="">
+        <span class="help">Will appear on PDF export header</span>
+      </div>
+
+<div class="field">
+        <label>Fixed Pay Mode</label>
+        <select id="fixedMode">
+          <option value="auto" selected>Auto</option>
+          <option value="manual">Manual</option>
+        </select>
+        <span class="help">Auto = Fixed Pay = selected % of Gross. Manual = you enter Fixed Pay (flags if below selected %).</span>
+      </div>
+
+      <div class="field">
+        <label>Fixed Pay % of Gross</label>
+        <select id="fixedPct">
+          <option value="50" selected>50%</option>
+          <option value="55">55%</option>
+          <option value="60">60%</option>
+          <option value="65">65%</option>
+          <option value="70">70%</option>
+        </select>
+        <span class="help">Choose policy</span>
+      </div>
+
+      <div class="field" id="fixedManualWrap" style="display:none;">
+        <label>Manual Fixed Pay (Basic+DA+RA) (₹)</label>
+        <input id="fixedManual" type="number" min="0" step="1" value="25000">
+        <span class="help">Must be ≥ selected % of Gross</span>
+      </div>
+
+      <div class="field">
+        <label>Fixed Pay Split</label>
+        <select id="fixedSplit">
+          <option value="basic100">100% Basic, 0% DA, 0% RA</option>
+          <option value="basic80da20" selected>80% Basic, 20% DA, 0% RA</option>
+          <option value="basic70da20ra10">70% Basic, 20% DA, 10% RA</option>
+        </select>
+        <span class="help">Split Fixed Pay into Basic / DA / RA</span>
+      </div>
+
+      <div class="field">
+        <label>HRA (% of Basic)</label>
+        <input id="hraPct" type="number" min="0" step="1" value="40">
+        <span class="help">Common: 40%</span>
+      </div>
+
+      <div class="field">
+        <label>Conveyance (₹)</label>
+        <input id="conv" type="number" min="0" step="1" value="1600">
+        <span class="help">Common: ₹1,600 per month</span>
+      </div>
+
+      <div class="field">
+        <label>PF Apply?</label>
+        <div class="toggle">
+          <span>PF</span>
+          <input id="pfOn" type="checkbox" checked>
+        </div>
+        <span class="help">Employee 12% + Employer 12%. Uncheck only if PF Exempted (Basic > ₹15,000).</span>
+      </div>
+
+      <div class="field">
+        <label>PF Wage Cap</label>
+        <select id="pfCap">
+          <option value="15000" selected>Cap at ₹15,000</option>
+          <option value="nocap">No cap (PF on full PF base)</option>
+        </select>
+        <span class="help">Standard cap ₹15,000; or select “No Cap”</span>
+      </div>
+
+      <div class="field">
+        <label>PF Base</label>
+        <select id="pfBase">
+          <option value="basic_da" selected>Basic + DA</option>
+          <option value="fixed_all">Basic + DA + RA</option>
+        </select>
+        <span class="help">Usually Basic+DA; some include RA too</span>
+      </div>
+
+      <div class="field">
+        <label>ESI Apply?</label>
+        <div class="toggle">
+          <span>ESI</span>
+          <input id="esiOn" type="checkbox" checked>
+        </div>
+        <span class="help">Eligibility: (Basic+DA+RA) ≤ ESI limit. Calculation base: ESI Base (Basic+DA+RA).</span>
+      </div>
+
+      <div class="field">
+        <label>ESI Limit (₹) on Basic+DA+RA</label>
+        <input id="esiLimit" type="number" min="0" step="1" value="21000">
+        <span class="help">Common threshold: ₹21,000</span>
+      </div>
+
+      <div class="field">
+        <label>Gratuity Apply?</label>
+        <div class="toggle">
+          <span>Gratuity</span>
+          <input id="gratOn" type="checkbox" checked>
+        </div>
+        <span class="help">Estimated at 4.81% of (Basic+DA) as employer cost</span>
+      </div>
+
+      <div class="field">
+        <label>Bonus Apply?</label>
+        <div class="toggle">
+          <span>Bonus</span>
+          <input id="bonusOn" type="checkbox">
+        </div>
+        <span class="help">Optional employer cost placeholder</span>
+      </div>
+
+      <div class="field">
+        <label>Bonus Rate (%)</label>
+        <input id="bonusPct" type="number" min="0" step="0.01" value="8.33">
+        <span class="help">Used only if Bonus is ON</span>
+      </div>
+
+      <div class="field">
+        <label>LWF – Employer (₹)</label>
+        <input id="lwfEr" type="number" min="0" step="1" value="0">
+        <span class="help">State-specific (0 if not applicable)</span>
+      </div>
+
+      <div class="field">
+        <label>LWF – Employee (₹)</label>
+        <input id="lwfEe" type="number" min="0" step="1" value="0">
+        <span class="help">State-specific (0 if not applicable)</span>
+      </div>
+
+      <div class="field">
+        <label>Professional Tax (₹)</label>
+        <input id="pt" type="number" min="0" step="1" value="0">
+        <span class="help">Employee deduction</span>
+      </div>
+
+      <div class="field">
+        <label>Income Tax / TDS (₹)</label>
+        <input id="tds" type="number" min="0" step="1" value="0">
+        <span class="help">Employee deduction (manual)</span>
+      </div>
+
+      
+      <div class="field">
+        <label>Read-only Mode</label>
+        <div class="toggle">
+          <span>Read-only</span>
+          <input id="roMode" type="checkbox">
+        </div>
+        <span class="help">Locks all inputs for candidate sharing (no edits).</span>
+      </div>
+
+
+      <div class="field">
+        <label>Export</label>
+        <button id="pdfBtn" type="button" style="width:75%; height:34px; border-radius:10px; border:1px solid #111827; background:#111827; color:#fff; font-weight:900; cursor:pointer;">
+          Export PDF
+        </button>
+        <span class="help">One-click PDF (Landscape)</span>
+      </div>
+
+<div class="field">
+        <label>Actions</label>
+        <button id="resetBtn" type="button" style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid #111827; background:#111827; color:#fff; font-weight:900; cursor:pointer;">Reset</button>
+        <span class="help">Resets all inputs to defaults</span>
+      </div>
+
+    </div>
+
+    <div id="status" class="pill warn">Ready.</div>
+    <div class="note">
+      Notes: This is a structuring calculator. ESIC is calculated on <b>ESI Base = Basic + DA + RA</b>. PF Exemption is allowed only if <b>Basic &gt; ₹15,000</b>.
+    </div>
+  </div>
+
+  <div class="hr"></div>
+
+  <!-- OUTPUTS: EARNINGS | DEDUCTIONS | STATUTORY -->
+  <div class="landscape">
+
+    <!-- EARNINGS -->
+    <div class="box">
+      <h2>EARNINGS</h2>
+      <div class="rows">
+        <div class="row"><div class="k">Fixed Pay (Basic+DA+RA)</div><div class="v" id="o_fixedPay">₹0.00</div></div>
+        <div class="row"><div class="k">Basic</div><div class="v" id="o_basic">₹0.00</div></div>
+        <div class="row"><div class="k">DA</div><div class="v" id="o_da">₹0.00</div></div>
+        <div class="row"><div class="k">Retaining Allowance</div><div class="v" id="o_ra">₹0.00</div></div>
+        <div class="row"><div class="k">HRA</div><div class="v" id="o_hra">₹0.00</div></div>
+        <div class="row"><div class="k">Conveyance</div><div class="v" id="o_conv">₹0.00</div></div>
+        <div class="row"><div class="k">Other Allowance (balancing)</div><div class="v" id="o_other">₹0.00</div></div>
+        <div class="row bigline"><div class="k">Gross (Total Pay)</div><div class="v" id="o_gross">₹0.00</div></div>
+      </div>
+    </div>
+
+    <div class="vline"></div>
+
+    <!-- DEDUCTIONS -->
+    <div class="box">
+      <h2>DEDUCTIONS</h2>
+      <div class="rows">
+        <div class="row"><div class="k">Employee PF (12%)</div><div class="v" id="o_pfEe">₹0.00</div></div>
+        <div class="row"><div class="k">Employee ESIC (0.75%)</div><div class="v" id="o_esiEe">₹0.00</div></div>
+        <div class="row"><div class="k">LWF (Employee)</div><div class="v" id="o_lwfEe">₹0.00</div></div>
+        <div class="row"><div class="k">Professional Tax</div><div class="v" id="o_pt">₹0.00</div></div>
+        <div class="row"><div class="k">Income Tax / TDS</div><div class="v" id="o_tds">₹0.00</div></div>
+        <div class="row bigline"><div class="k">Total Deductions</div><div class="v" id="o_totalDed">₹0.00</div></div>
+      </div>
+    </div>
+
+    <div class="vline"></div>
+
+    <!-- STATUTORY -->
+    <div class="box">
+      <h2>STATUTORY COMPLIANCE</h2>
+      <div class="rows">
+        <div class="row"><div class="k">Employer PF (12%)</div><div class="v" id="o_pfEr">₹0.00</div></div>
+        <div class="row"><div class="k">Employer ESIC (3.25%)</div><div class="v" id="o_esiEr">₹0.00</div></div>
+        <div class="row"><div class="k">Gratuity (4.81% of Basic+DA)</div><div class="v" id="o_grat">₹0.00</div></div>
+        <div class="row"><div class="k">Bonus (if ON)</div><div class="v" id="o_bonus">₹0.00</div></div>
+        <div class="row"><div class="k">LWF (Employer)</div><div class="v" id="o_lwfEr">₹0.00</div></div>
+        <div class="row bigline"><div class="k">Employer Statutory Cost</div><div class="v" id="o_empCost">₹0.00</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="hr"></div>
+
+  <!-- BOTTOM SUMMARY -->
+  <div class="summary">
+    <div class="summary-box">
+      <div class="label">NET IN-HAND PAY</div>
+      <div class="amount" id="o_inhand">₹0.00</div>
+    </div>
+    <div class="summary-box">
+      <div class="label">TOTAL MONTHLY CTC</div>
+      <div class="amount" id="o_ctc">₹0.00</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const fmt = (n) => {
+    const v = (isFinite(n) ? n : 0);
+    return "₹" + v.toLocaleString("en-IN", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+  };
+
+  const valNum = (id) => {
+    const v = parseFloat($(id).value);
+    return isFinite(v) ? v : 0;
+  };
+
+  
+  const APP_VERSION = "v1.0";
+
+  function updateHeader(){
+    const name = ($("candName") && $("candName").value.trim()) ? $("candName").value.trim() : "—";
+    $("hCand").textContent = name;
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2,"0");
+    const mm = String(now.getMonth()+1).padStart(2,"0");
+    const yyyy = now.getFullYear();
+    $("hDate").textContent = `${dd}-${mm}-${yyyy}`;
+    $("hVer").textContent = APP_VERSION;
+  }
+
+function splitFixed(fixedPay, splitKey){
+    let basic=0, da=0, ra=0;
+    if(splitKey === "basic100"){
+      basic = fixedPay; da = 0; ra = 0;
+    } else if(splitKey === "basic80da20"){
+      basic = fixedPay * 0.80; da = fixedPay * 0.20; ra = 0;
+    } else {
+      basic = fixedPay * 0.70; da = fixedPay * 0.20; ra = fixedPay * 0.10;
+    }
+    return {basic, da, ra};
+  }
+
+  function compute(){
+    const ctc = valNum("ctc");
+    const fixedMode = $("fixedMode").value;
+    const fixedPct = valNum("fixedPct") / 100;
+    const fixedSplit = $("fixedSplit").value;
+
+    const hraPct = valNum("hraPct") / 100;
+    const conv = valNum("conv");
+
+    const pfOn = $("pfOn").checked;
+    const esiOn = $("esiOn").checked;
+    const esiLimit = valNum("esiLimit");
+
+    const gratOn = $("gratOn").checked;
+    const bonusOn = $("bonusOn").checked;
+    const bonusPct = valNum("bonusPct") / 100;
+
+    const lwfEr = valNum("lwfEr");
+    const lwfEe = valNum("lwfEe");
+    const pt = valNum("pt");
+    const tds = valNum("tds");
+
+    // Rates
+    const PF_RATE_EE = 0.12, PF_RATE_ER = 0.12;
+    const ESI_RATE_EE = 0.0075, ESI_RATE_ER = 0.0325;
+    const GRAT_RATE = 0.0481; // monthly estimation on (Basic+DA)
+
+    // Solve gross from CTC by iteration (since employer costs depend on derived comps)
+    let gross = Math.max(ctc, 0);
+
+    for(let i=0;i<60;i++){
+      const fixedPay = (fixedMode === "auto") ? (fixedPct * gross) : valNum("fixedManual");
+      const {basic, da, ra} = splitFixed(fixedPay, fixedSplit);
+
+      const pfExemptActive = (!pfOn && basic > 15000);
+
+      // Employer PF
+      let pfEr = 0;
+      if(pfOn && !pfExemptActive){
+        let pfBase = ($("pfBase").value === "basic_da") ? (basic + da) : (basic + da + ra);
+        if($("pfCap").value !== "nocap") pfBase = Math.min(pfBase, 15000);
+        pfEr = pfBase * PF_RATE_ER;
+      }
+
+      // ESIC eligibility is based on ESI Base (Basic+DA+RA) <= limit
+      const esiBase = fixedPay;
+      const esiEligible = esiOn && (esiBase > 0) && (esiBase <= esiLimit);
+
+      // Employer ESIC on ESI Base
+      const esiEr = esiEligible ? (esiBase * ESI_RATE_ER) : 0;
+
+      // Gratuity + Bonus (employer costs)
+      const gratuity = gratOn ? ((basic + da) * GRAT_RATE) : 0;
+      const bonus = bonusOn ? ((basic + da) * bonusPct) : 0;
+
+      const employerCost = pfEr + esiEr + gratuity + bonus + lwfEr;
+      const newGross = Math.max(0, ctc - employerCost);
+
+      if(Math.abs(newGross - gross) < 0.5){
+        gross = newGross;
+        break;
+      }
+      gross = newGross;
+    }
+
+    // Final compute
+    const fixedPay = (fixedMode === "auto") ? (fixedPct * gross) : valNum("fixedManual");
+    const {basic, da, ra} = splitFixed(fixedPay, fixedSplit);
+    const pfExemptActive = (!pfOn && basic > 15000);
+
+    const hra = basic * hraPct;
+    const other = Math.max(0, gross - (fixedPay + hra + conv));
+
+    // PF
+    let pfBase = 0, pfEr = 0, pfEe = 0;
+    if(pfOn && !pfExemptActive){
+      pfBase = ($("pfBase").value === "basic_da") ? (basic + da) : (basic + da + ra);
+      if($("pfCap").value !== "nocap") pfBase = Math.min(pfBase, 15000);
+      pfEr = pfBase * PF_RATE_ER;
+      pfEe = pfBase * PF_RATE_EE;
+    }
+
+    // ESIC
+    const esiBase = fixedPay; // Basic+DA+RA
+    const esiEligible = esiOn && (esiBase > 0) && (esiBase <= esiLimit);
+    const esiEr = esiEligible ? (esiBase * ESI_RATE_ER) : 0;
+    const esiEe = esiEligible ? (esiBase * ESI_RATE_EE) : 0;
+
+    // Gratuity + Bonus
+    const gratuity = gratOn ? ((basic + da) * GRAT_RATE) : 0;
+    const bonus = bonusOn ? ((basic + da) * bonusPct) : 0;
+
+    const employerCost = pfEr + esiEr + gratuity + bonus + lwfEr;
+
+    // Deductions & In-hand
+    const totalDed = pfEe + esiEe + lwfEe + pt + tds;
+    const inhand = Math.max(0, gross - totalDed);
+
+    // Compliance check vs selected %
+    const requiredFixedMin = fixedPct * gross;
+    const compliant = fixedPay + 0.0001 >= requiredFixedMin;
+
+    // Status pill
+    const st = $("status");
+    if($("roMode") && $("roMode").checked){
+      // keep read-only message
+      st.className = "pill ok";
+      st.textContent = "READ-ONLY MODE: Inputs locked for sharing.";
+    } else {
+      if(ctc <= 0){
+        st.className = "pill warn";
+        st.textContent = "Enter a valid Monthly CTC.";
+      } else if(!compliant){
+        st.className = "pill bad";
+        st.textContent = "NON-COMPLIANT: Fixed Pay is below selected % of Gross.";
+      } else {
+        st.className = "pill ok";
+        st.textContent = "COMPLIANT: Fixed Pay meets selected % of Gross.";
+      }
+    }
+
+    // Show/hide manual fixed pay
+    $("fixedManualWrap").style.display = (fixedMode === "manual") ? "block" : "none";
+
+    // Output fill
+    $("o_ctc").textContent = fmt(ctc);
+
+    $("o_fixedPay").textContent = fmt(fixedPay);
+    $("o_basic").textContent = fmt(basic);
+    $("o_da").textContent = fmt(da);
+    $("o_ra").textContent = fmt(ra);
+    $("o_hra").textContent = fmt(hra);
+    $("o_conv").textContent = fmt(conv);
+    $("o_other").textContent = fmt(other);
+    $("o_gross").textContent = fmt(gross);
+
+    $("o_pfEe").textContent = fmt(pfEe);
+    $("o_esiEe").textContent = fmt(esiEe);
+    $("o_lwfEe").textContent = fmt(lwfEe);
+    $("o_pt").textContent = fmt(pt);
+    $("o_tds").textContent = fmt(tds);
+    $("o_totalDed").textContent = fmt(totalDed);
+
+    $("o_pfEr").textContent = fmt(pfEr);
+    $("o_esiEr").textContent = fmt(esiEr);
+    $("o_grat").textContent = fmt(gratuity);
+    $("o_bonus").textContent = fmt(bonus);
+    $("o_lwfEr").textContent = fmt(lwfEr);
+    $("o_empCost").textContent = fmt(employerCost);
+
+    $("o_inhand").textContent = fmt(inhand);
+
+    updateHeader();
+
+  }
+
+  
+  function setReadOnly(isOn){
+    const controls = document.querySelectorAll('input, select, button');
+    controls.forEach(el => {
+      if(el.id === "roMode") return; // keep toggle usable
+      if(el.id === "resetBtn"){
+        // hide reset in read-only
+        el.style.display = isOn ? "none" : "block";
+        el.disabled = isOn;
+        return;
+      }
+      // Don't disable output elements (they are divs anyway)
+      if(el.tagName === "INPUT" || el.tagName === "SELECT"){
+        // Keep calculation inputs disabled in read-only
+        el.disabled = isOn;
+      }
+      if(el.tagName === "BUTTON"){
+        el.disabled = isOn;
+      }
+    });
+
+    // Also visually dim the inputs card to signal lock
+    const inputsCard = document.querySelector(".inputs");
+    if(inputsCard){
+      inputsCard.style.opacity = isOn ? "0.92" : "1";
+    }
+    // Status
+    const st = $("status");
+    if(st){
+      if(isOn){
+        st.className = "pill ok";
+        st.textContent = "READ-ONLY MODE: Inputs locked for sharing.";
+      } else {
+        compute(); // restore normal status
+      }
+    }
+
+    // Update URL without reloading
+    try{
+      const url = new URL(window.location.href);
+      if(isOn) url.searchParams.set("readonly", "1");
+      else url.searchParams.delete("readonly");
+      window.history.replaceState({}, "", url.toString());
+    }catch(e){}
+  }
+
+  function initReadOnlyFromUrl(){
+    try{
+      const url = new URL(window.location.href);
+      const ro = url.searchParams.get("readonly");
+      if(ro === "1" || ro === "true"){
+        $("roMode").checked = true;
+        setReadOnly(true);
+      }
+    }catch(e){}
+  }
+
+function bind(){
+    const ids = [
+      "ctc","candName","fixedMode","fixedPct","fixedManual","fixedSplit","hraPct","conv",
+      "pfOn","pfCap","pfBase",
+      "esiOn","esiLimit","gratOn","bonusOn","bonusPct",
+      "lwfEr","lwfEe","pt","tds"
+    ];
+    ids.forEach(id => {
+      $(id).addEventListener("input", compute);
+      $(id).addEventListener("change", compute);
+    });
+
+    $("roMode").addEventListener("change", (e) => {
+      setReadOnly(e.target.checked);
+    });
+
+    initReadOnlyFromUrl();
+
+
+    $("resetBtn").addEventListener("click", () => {
+      $("ctc").value = 50000;
+
+      $("fixedMode").value = "auto";
+      $("fixedPct").value = "50";
+      $("fixedManual").value = 25000;
+      $("fixedSplit").value = "basic80da20";
+
+      $("hraPct").value = 40;
+      $("conv").value = 1600;
+
+      $("pfOn").checked = true;
+      $("pfExempt").checked = false;
+      $("pfCap").value = "15000";
+      $("pfBase").value = "basic_da";
+
+      $("esiOn").checked = true;
+      $("esiLimit").value = 21000;
+
+      $("gratOn").checked = true;
+
+      $("bonusOn").checked = false;
+      $("bonusPct").value = 8.33;
+
+      $("lwfEr").value = 0;
+      $("lwfEe").value = 0;
+
+      $("pt").value = 0;
+      $("tds").value = 0;
+
+      compute();
+    });
+
+    compute();
+  }
+
+  bind();
+
+  // PDF Export
+  $("pdfBtn").addEventListener("click", () => {
+    // force read-only view before export
+    if($("roMode")){
+      $("roMode").checked = true;
+      setReadOnly(true);
+    }
+    updateHeader();
+    setTimeout(() => {
+      window.print();
+    }, 300);
+  });
+
+</script>
+</body>
+</html>
